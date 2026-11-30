@@ -39,6 +39,7 @@ tools/
 docs/rpcemu-setup.md    RPCEmu Extended installation guide
 docs/network-play.md    network play: how it works and how to test it
 docs/relay-server.md    setting up the internet relay on a server
+docs/sources.md         who wrote the tools, and the formats each follows
 reference/              the original v1.271 release zip
 ```
 
@@ -102,6 +103,9 @@ To give the game to someone, run the **Make release** task. It builds:
 `tools/adfs.py` writes the image itself, laid out as RISC OS 5.30 lays out a
 disc it formats and fills. RISC OS 3.71, 5.27 and 5.30 all read it, and
 *CheckMap finds its map good. **Test disc image** runs its tests.
+
+[docs/sources.md](docs/sources.md) says who wrote the tools in `tools/` and
+which published format descriptions each one follows.
 
 Other tasks: **Check sources** and **Test tokeniser**. **Check sources**
 confirms every file round-trips, then lints each program against the
