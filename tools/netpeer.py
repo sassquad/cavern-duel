@@ -35,7 +35,7 @@ import time
 PORT = 30123  # the game's, when connecting to a game or relay
 # Listening on the Mac, keep clear of 30123: each emulated machine forwards it
 LISTEN_PORT = 30200
-VERSION = 3
+VERSION = 4
 REPORT = 5  # seconds between the relay's reports of the game's speed
 CAVE = os.path.join(os.path.dirname(__file__), "..", "app", "!CavenDuel", "Screens", "Default,022")
 SETTINGS = (50, 20, 5, 10)  # food, weapons, teleports, shields
@@ -162,6 +162,8 @@ def relay(port, lag=0, jitter=0, spike=0):
 
 
 def describe(bits):
+    if bits & 128:  # an answer while the game is paused for Tab
+        return "answer yes" if bits & 1 else "answer no"
     return "+".join(n for i, n in enumerate(NAMES) if bits & (1 << i)) or "-"
 
 
@@ -230,7 +232,7 @@ def opponent(role, conn, frames, cave_file=CAVE, settings=SETTINGS):
             move = rng.choice([0, 1, 2, 4, 8])
         fire = 16 if rng.random() < 0.1 else 0
         conn.sendall(bytes([move | fire, 0]))  # check 0: we don't run the game
-        if frame % 20 == 0 or got[0] & 96:
+        if frame % 20 == 0 or got[0] & 224:
             print(f"frame {frame:5}: game sent {describe(got[0]):20} check {got[1]}", flush=True)
         frame += 1
     print(f"stopped after {frames} frames", flush=True)

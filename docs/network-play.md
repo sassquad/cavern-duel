@@ -221,7 +221,7 @@ runs out of time.
 
 TCP, port 30123 by default.
 
-1. Greeting. The host sends `CDH`, the version (3) and the seed as 4 bytes
+1. Greeting. The host sends `CDH`, the version (4) and the seed as 4 bytes
    little-endian. The joiner sends `CDJ` and the version. Each checks the
    other's greeting.
 2. Five times, the host sends one byte and the joiner sends one back. From the
@@ -235,7 +235,10 @@ TCP, port 30123 by default.
 4. Each side sends as many empty frames as the delay, as padding.
 5. Every frame, each side sends two bytes:
    - **Controls:** 1 left, 2 right, 4 up, 8 down, 16 fire, 32 quit,
-     64 skip winner.
+     64 skip winner. Quit pauses the game on both machines and asks the
+     player who pressed it; until they answer, their side sends 0, then 128
+     for no or 129 for yes, and the other side sends 0. Both machines carry
+     on, or leave, in the frame where the answer arrives.
    - **Check:** 1–128 from the game's state, or 0 for no check.
 
    The frame each side receives is the other's frame from that many frames ago.
