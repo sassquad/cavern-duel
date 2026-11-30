@@ -9,7 +9,9 @@
                       then lint each program against its libraries
     build.py deploy   build, then copy app/ into the HostFS folder named in
                       deploy.local.json ({"hostfs": "/path/to/rpcemu/hostfs/CavernDuel"})
-    build.py release  build, then make dist/CavernDuel.zip to unpack on RISC OS
+    build.py release  build, then make dist/CavernDuel.zip to unpack on RISC OS,
+                      and dist/CavernDuel.adf, an 800K floppy disc image with the
+                      same files (and dist/CavernDuel-adf.zip, the image zipped)
 """
 import json
 import os
@@ -20,6 +22,7 @@ import time
 import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import adfs  # noqa: E402
 import bbcbasic  # noqa: E402
 import lint  # noqa: E402
 
@@ -27,7 +30,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "src")
 APP = os.path.join(ROOT, "app")
 
-# Libraries kept once in src/shared/ and built into each of these apps
+# Libraries kept once in src/shared/ and built into each of these apps. Each
+# app's copy keeps only the routines that app's programs use (see trimmed())
 SHARED = {
     "shared/DrWimp": ["!CavenDuel/DrWimp", "!CavernEd/DrWimp"],
 }
@@ -59,6 +63,38 @@ def sources():
                 yield path, targets(rel)
 
 
+def trimmed(rel, out):
+    """The source of shared library rel as built into the app copy at out:
+    only the routines the app's programs call, and those they call in turn.
+    Dr Wimp is 149K tokenised, mostly routines these apps never use, and
+    trimming it is what lets the release fit on an 800K floppy. Comments and
+    line numbers are kept, so an error's line matches src/shared."""
+    lib = os.path.join(SRC, rel + ".bas")
+    app = os.path.relpath(out, APP).replace(os.sep, "/").split("/")[0]
+    users = [os.path.join(SRC, p + ".bas") for p, libs in PROGRAMS.items()
+             if rel in libs and p.split("/")[0] == app]
+    graph, live = {}, set()
+    todo = [name for user in users for name, _, _ in lint.calls(user)]
+    for name, _, caller in lint.calls(lib):
+        if caller is None:
+            todo.append(name)
+        else:
+            graph.setdefault(caller, set()).add(name)
+    while todo:
+        name = todo.pop()
+        if name not in live:
+            live.add(name)
+            todo.extend(graph.get(name, ()))
+    owner = {number: o for number, _, o in lint.owned_lines(lib)}
+    kept = []
+    for line in read_text(lib).splitlines():
+        number = line.split(" ", 1)[0]
+        o = owner.get(int(number)) if number.isdigit() else None
+        if o is None or o[0] in live:
+            kept.append(line)
+    return "\n".join(kept) + "\n"
+
+
 def read_text(path):
     with open(path, encoding="utf-8") as f:
         return f.read()
@@ -81,14 +117,16 @@ def write_if_changed(path, data):
 def build():
     failed = False
     for src, outs in sources():
-        try:
-            data = bbcbasic.tokenise(read_text(src))
-        except bbcbasic.BasicError as e:
-            # file:line: message, so VS Code's problem matcher can find it
-            print(f"{os.path.relpath(src, ROOT)}: error: {e}")
-            failed = True
-            continue
+        rel = os.path.relpath(src, SRC)[:-len(".bas")].replace(os.sep, "/")
         for out in outs:
+            try:
+                text = trimmed(rel, out) if rel in SHARED else read_text(src)
+                data = bbcbasic.tokenise(text)
+            except bbcbasic.BasicError as e:
+                # file:line: message, so VS Code's problem matcher can find it
+                print(f"{os.path.relpath(src, ROOT)}: error: {e}")
+                failed = True
+                break
             if write_if_changed(out, data):
                 print(f"built {os.path.relpath(out, ROOT)}")
     return 1 if failed else 0
@@ -106,6 +144,14 @@ def pull():
             rel = os.path.relpath(path, APP)[:-len(",ffb")].replace(os.sep, "/")
             out = os.path.normpath(os.path.join(SRC, shared_from.get(rel, rel) + ".bas"))
             data = read_bytes(path)
+            if rel in shared_from:
+                # The app's copy is trimmed, so pulling it would lose the rest
+                if data != bbcbasic.tokenise(trimmed(shared_from[rel], path)):
+                    print(f"{os.path.relpath(path, ROOT)}: error: changed in RISC OS, but "
+                          f"it's a trimmed copy and can't be pulled; make the change "
+                          f"in {os.path.relpath(out, ROOT)}")
+                    conflicts.add(out)
+                continue
             if out in pulled:
                 # A shared library edited in one app but not the other
                 if pulled[out][1] != data:
@@ -201,6 +247,21 @@ def release():
                         return 1
                     add_to_zip(archive, path, name, int(filetype, 16))
     print(f"made {os.path.relpath(out, ROOT)}")
+    image = os.path.join(ROOT, "dist", "CavernDuel.adf")
+    try:
+        data = adfs.make("CavernDuel", [("ReadMe", README)] +
+                         [(app, os.path.join(APP, app)) for app in RELEASE])
+    except (adfs.DiscFull, ValueError) as e:
+        print(f"{os.path.relpath(image, ROOT)}: error: {e}")
+        return 1
+    with open(image, "wb") as f:
+        f.write(data)
+    print(f"made {os.path.relpath(image, ROOT)}")
+    # For sites that only take zip files: a plain zip, to unzip on any computer
+    zipped = os.path.join(ROOT, "dist", "CavernDuel-adf.zip")
+    with zipfile.ZipFile(zipped, "w", zipfile.ZIP_DEFLATED) as archive:
+        archive.write(image, "CavernDuel.adf")
+    print(f"made {os.path.relpath(zipped, ROOT)}")
     return 0
 
 

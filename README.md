@@ -14,15 +14,18 @@ src/                    BBC BASIC as plain text – edit these
   !CavenDuel/!RunImage.bas
   !CavenDuel/Game.bas
   !CavenDuel/Net.bas    network play, loaded by Game
+  !CavenDuel/Screen.bas the screen: shows the game in any desktop mode
   !CavernEd/!RunImage.bas
   shared/DrWimp.bas     Dr Wimp 5.04 library (third-party), built into
-                        both !CavenDuel and !CavernEd
+                        both !CavenDuel and !CavernEd, trimmed for each
 app/                    the RISC OS applications, in HostFS format
   !CavenDuel/           the game
   !CavernEd/            the cave editor
 tools/
   bbcbasic.py           tokeniser / detokeniser for BBC BASIC V
   build.py              build, pull, check, deploy, release
+  adfs.py               makes the release's 800K floppy disc image
+  test_adfs.py          disc image tests
   lint.py               finds calls to missing routines and variable
                         clashes with libraries (run by check)
   import_zip.py         unpacks a RISC OS zip into app/ + src/
@@ -36,6 +39,7 @@ tools/
 docs/rpcemu-setup.md    RPCEmu Extended installation guide
 docs/network-play.md    network play: how it works and how to test it
 docs/relay-server.md    setting up the internet relay on a server
+docs/sources.md         who wrote the tools, and the formats each follows
 reference/              the original v1.271 release zip
 ```
 
@@ -86,9 +90,22 @@ If you edit BASIC inside RISC OS (with StrongED, Zap or `EDIT`), run
 **Pull BASIC from app** to bring the changes back into `src/` before
 committing.
 
-To give the game to someone, run the **Make release zip** task. It builds
-`dist/CavernDuel.zip`, with `docs/release-readme.txt` as its ReadMe. Unpack it
-on RISC OS, where the zip's file types are restored.
+To give the game to someone, run the **Make release** task. It builds:
+
+- `dist/CavernDuel.zip`, with `docs/release-readme.txt` as its ReadMe. Unpack
+  it on RISC OS, where the zip's file types are restored.
+- `dist/CavernDuel.adf`, an 800K ADFS E-format floppy disc image with the same
+  files, for emulators (RPCEmu, Arculator and others) or a floppy disc. A
+  disc image keeps the file types wherever it's copied.
+- `dist/CavernDuel-adf.zip`, the disc image zipped, for sites that only take
+  zip files. Unzip it on any computer.
+
+`tools/adfs.py` writes the image itself, laid out as RISC OS 5.30 lays out a
+disc it formats and fills. RISC OS 3.71, 5.27 and 5.30 all read it, and
+*CheckMap finds its map good. **Test disc image** runs its tests.
+
+[docs/sources.md](docs/sources.md) says who wrote the tools in `tools/` and
+which published format descriptions each one follows.
 
 Other tasks: **Check sources** and **Test tokeniser**. **Check sources**
 confirms every file round-trips, then lints each program against the
@@ -97,10 +114,13 @@ misspelt one, when that line runs, so this catches them before you do.
 Warnings (an identical duplicate routine, or a missing routine called only
 from dead code) don't fail the check.
 
-Dr Wimp is kept once, in `src/shared/`, and built into both apps. If you
-edit it inside RISC OS, make the same change in the other app's copy (or
-copy one over the other) before **Pull**, which refuses to choose between
-two different copies.
+Dr Wimp is kept once, in `src/shared/`, and built into both apps. Each app's
+copy keeps only the routines that app calls, and the routines those call:
+46K instead of 149K for the game, which is what lets the release fit on an
+800K floppy. Comments and line numbers are kept, so an error's line number
+matches `src/shared/DrWimp.bas`. Make changes to Dr Wimp there, not inside
+RISC OS: **Pull** won't bring back a trimmed copy, and says so if one has
+changed.
 
 ### Source format
 
