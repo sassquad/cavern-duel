@@ -182,7 +182,8 @@
         network address, not the one RISC OS has; the game says so instead of showing it.</p>
     <p>The game starts on both machines with the host's settings and cave. The host plays Player 1 and the other player
         plays Player 2, on either set of keys; a message before the game says which you are. Tab cancels while
-        connecting and ends the game for both players. Pause is switched off in a network game. <a href="#toc"><em>Back to top</em></a></p>
+        connecting. During a game, Tab asks the player who pressed it first, and both machines pause
+        while they decide. Pause is switched off in a network game. <a href="#toc"><em>Back to top</em></a></p>
     <h3><a name="hints_tips" id="hints_tips"></a>Hints &amp; tips </h3>
     <p>The following hints and tips may be useful to you during the game: </p>
     <ul>

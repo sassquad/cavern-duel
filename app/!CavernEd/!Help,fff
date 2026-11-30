@@ -205,8 +205,11 @@ WIMP front end by Dr Wimp 5.04
            possible. It`s much more fun finding each other then!
          * Don`t get your inpeneterable blocks mixed up with the
            transparent ones. Consult the Draw file �Icons� for reference.
-         * Make sure you have a boundary surrounding the outer fringes of
-           your screens, otherwise the game will crash, when you wander out!
+         * A boundary around the outer fringes of your screens isn't needed:
+           since Cavern Duel 1.43, the edge of the cave stops players and
+           their shots, as a wall does. Older versions of the game return to
+           the desktop if a player wanders out, so add one if your cave will
+           be played on them.
          * Make bonus rooms (places with lots of goodies) difficult to get
            to (the �Complex� file is a prime example!).
          * Be creative! The results may take a while to perfect, but it is
