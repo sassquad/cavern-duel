@@ -1,159 +1,142 @@
 # Cavern Duel
 
 A two-player maze game for RISC OS, by Graeme and Stephen Scott (1994–2026).
-This repository is set up for development in VS Code on a Mac or a Windows 11
-PC, testing under RPCEmu and on real RISC OS 5 hardware.
 
-More about the game, including the latest release to download, is at
-<https://www.sassquad.net/cavernduel>.
+![Two players exploring different parts of the Stonehenge cave, each with their own half of the screen](docs/images/game.png)
 
-## Layout
+Cavern Duel puts you and your opponent in a labyrinth of cave tunnels. The
+objective is simple: find and kill your opponent before they do the same to you.
 
-```
-src/                    BBC BASIC as plain text – edit these
-  !CavenDuel/!RunImage.bas
-  !CavenDuel/Game.bas
-  !CavenDuel/Net.bas    network play, loaded by Game
-  !CavenDuel/Screen.bas the screen: shows the game in any desktop mode
-  !CavernEd/!RunImage.bas
-  shared/DrWimp.bas     Dr Wimp 5.04 library (third-party), built into
-                        both !CavenDuel and !CavernEd, trimmed for each
-app/                    the RISC OS applications, in HostFS format
-  !CavenDuel/           the game
-  !CavernEd/            the cave editor
-tools/
-  bbcbasic.py           tokeniser / detokeniser for BBC BASIC V
-  build.py              build, pull, check, deploy, release
-  adfs.py               makes the release's 800K floppy disc image
-  test_adfs.py          disc image tests
-  lint.py               finds calls to missing routines and variable
-                        clashes with libraries (run by check)
-  import_zip.py         unpacks a RISC OS zip into app/ + src/
-  test_bbcbasic.py      tokeniser tests
-  netpeer.py            pretend player and relay for testing network play
-  relay.py              pairs players by room code, for games over the internet
-  test_relay.py         relay tests
-  cavernduel-relay.service  runs relay.py as a service on a Linux server
-  setup_rpcemu.py       installs RPCEmu Extended and the three machines
-  rpcemu.py             starts a machine on RISC OS 5.27, 5.30 or 3.71
-docs/rpcemu-setup.md    RPCEmu Extended installation guide
-docs/network-play.md    network play: how it works and how to test it
-docs/relay-server.md    setting up the internet relay on a server
-docs/sources.md         who wrote the tools, and the formats each follows
-reference/              the original v1.271 release zip
-```
+**[Download the latest release](https://github.com/sassquad/cavern-duel/releases/latest)**
+· [Website](https://www.sassquad.net/cavernduel)
 
-Files in `app/` carry their RISC OS file type as a suffix, which is what
-RPCEmu's HostFS expects: `,ffb` BASIC, `,feb` Obey, `,ff9` Sprite, `,ffa`
-Module, `,fec` Template, `,022` Cavern Duel cave file. The `,ffb` files are
-built from `src/` and are not committed.
+## The game
 
-The application folder really is called `!CavenDuel` (no "r"); `!Run` and
-`!Boot` depend on that name, so it has been left alone.
+The screen is split in two, with player 1 at the top and player 2 below. Each
+half shows an overhead view of that player roaming the caves, collecting food,
+weapons and armour. What you pick up improves your chances when you finally
+meet in battle.
 
-## One-time setup
+To the right of each half is a status panel. Your weapon is at the top, and
+two bars show your energy and your armour. In the middle is a magic map
+showing roughly where your opponent is.
 
-1. Install Python 3, Git and VS Code. On a Mac, the Xcode command line tools'
-   `python3` is fine. On Windows, install Python from python.org (or
-   `winget install Python.Python.3.13`), which gives the `py` command the VS
-   Code tasks use there. Optionally add a BBC BASIC syntax extension from the
-   Marketplace.
-2. Install [RPCEmu Extended](https://github.com/andrewtimmins/rpcemu-extended)
-   with RISC OS 5.27, 5.30 and 3.71 machines, each of which sees `app/` as
-   its **Shared** disc. On a Mac:
+Some weapons are better than others: they can be thrown, fired or brandished,
+and it's up to you to find out which work best. Potion bottles are everywhere,
+but not all of them help. Red bottles and food give you energy. Green bottles
+and magic teleports take you somewhere random in the caves. Staircases take you
+to fixed places, including areas you can't otherwise reach. You can't walk over
+dead spaces, but you can fire across them.
 
-   ```bash
-   python3 tools/setup_rpcemu.py
-   ```
+![The main menu, with settings for food, teleports, weapons and shields](docs/images/menu.png)
 
-   On Windows, in the project folder:
+Before a game, the main menu sets how much food, how many weapons, shields and
+teleports are scattered through the caves, for an easier or harder game.
 
-   ```
-   py -3 tools\setup_rpcemu.py
-   ```
+### Features
 
-   [docs/rpcemu-setup.md](docs/rpcemu-setup.md) explains each step and
-   troubleshooting.
-3. Run the **Build** task once (⇧⌘B on a Mac, Ctrl+Shift+B on Windows) to
-   create the `,ffb` files.
+- Two players on one keyboard, or each on their own machine over a home
+  network or the internet
+- Many kinds of weapon
+- Good (and bad) potions
+- A map showing roughly where your opponent is
+- Several caves to choose from, and an editor to make your own
+- Settings for an easier or harder game
+- Plays in your desktop's own screen mode, without changing to mode 12
 
-## Everyday workflow
+### Controls
 
-1. Edit `src/**/*.bas` in VS Code.
-2. Run the **Build** task. Errors such as an over-long line appear in the
-   Problems panel.
-3. Run the **Run on RISC OS 5** (or **5.30** or **3.71**) task, or start RPCEmu with
-   `python3 tools/rpcemu.py direct` (`py -3` on Windows). Open the **Shared**
-   disc from the icon bar and double-click `!CavenDuel`.
+| Player 1 (top) | Action | Player 2 (bottom) |
+| :---: | :---: | :---: |
+| Z | Left | B / Keypad 1 |
+| X | Right | N / Keypad 2 |
+| F | Up | K / Keypad 6 |
+| C | Down | M / Keypad 3 |
+| G | Fire | L / Keypad + |
 
-If you edit BASIC inside RISC OS (with StrongED, Zap or `EDIT`), run
-**Pull BASIC from app** to bring the changes back into `src/` before
-committing.
+During a game, S and Q turn the sound on and off, Delete pauses and Copy
+carries on. Tab returns to the main menu. It asks first, because the game is
+lost when you leave it.
 
-To give the game to someone, run the **Make release** task. It builds:
+![The question Tab asks: Return to the menu? Y - Yes, N - No](docs/images/tab-question.png)
 
-- `dist/CavernDuel.zip`, with `docs/release-readme.txt` as its ReadMe. Unpack
-  it on RISC OS, where the zip's file types are restored.
-- `dist/CavernDuel.adf`, an 800K ADFS E-format floppy disc image with the same
-  files, for emulators (RPCEmu, Arculator and others) or a floppy disc. A
-  disc image keeps the file types wherever it's copied.
-- `dist/CavernDuel-adf.zip`, the disc image zipped, for sites that only take
-  zip files. Unzip it on any computer.
+### Playing on two machines
 
-`tools/adfs.py` writes the image itself, laid out as RISC OS 5.30 lays out a
-disc it formats and fills. RISC OS 3.71, 5.27 and 5.30 all read it, and
-*CheckMap finds its map good. **Test disc image** runs its tests.
+Each player can use their own machine, on the same home network or anywhere on
+the internet. One player clicks **Host**. They press H for a home network,
+and their machine's address appears, or I for the internet, and a four-letter
+room code appears. The other player clicks **Join** and types the address or
+code. Games over the internet go through a small relay at play.sassquad.net,
+so there's nothing to set up on your router.
 
-[docs/sources.md](docs/sources.md) says who wrote the tools in `tools/` and
-which published format descriptions each one follows.
+Both machines need the same version of the game, and the Internet module
+(TCP/IP turned on in Configure). The ReadMe in the release explains more,
+including playing in an emulator.
 
-Other tasks: **Check sources** and **Test tokeniser**. **Check sources**
-confirms every file round-trips, then lints each program against the
-libraries it loads. BASIC only reports a call to a missing routine, or a
-misspelt one, when that line runs, so this catches them before you do.
-Warnings (an identical duplicate routine, or a missing routine called only
-from dead code) don't fail the check.
+## The cave editor
 
-Dr Wimp is kept once, in `src/shared/`, and built into both apps. Each app's
-copy keeps only the routines that app calls, and the routines those call:
-46K instead of 149K for the game, which is what lets the release fit on an
-800K floppy. Comments and line numbers are kept, so an error's line number
-matches `src/shared/DrWimp.bas`. Make changes to Dr Wimp there, not inside
-RISC OS: **Pull** won't bring back a trimmed copy, and says so if one has
-changed.
+![The cave editor: a screen being drawn with walls, items and a player, the Map window below it and the Game Icons window to the right](docs/images/editor.png)
 
-### Source format
+`!CavernEd` is a multitasking desktop editor for making your own caves. A cave
+is 32 screens, 8 across and 4 down, each a grid of 16 by 16 squares. Click a
+screen in the Map window to edit it. Choose paths, walls, items, teleports and
+the players' start positions from the Game Icons window. Select draws and
+Adjust erases, and you can hold either button down to keep drawing. The
+included caves are a good place to start. Load your cave into the game with
+**Load cave** on the main menu, or drag it to the game's icon.
 
-One BASIC line per text line: `<line number> <statement>`. Everything after
-the single space following the number is kept exactly, so indentation
-survives. A line with no number is numbered one more than the line before
-it, which makes inserting lines easy; `RENUMBER` inside RISC OS and a
-**Pull** tidies them up. Characters are Latin-1, which is what RISC OS uses.
+## Installing
 
-## Testing on real hardware
+Download from the [latest release](https://github.com/sassquad/cavern-duel/releases/latest):
 
-A Raspberry Pi 4 (or 3B+/400) running RISC OS 5 is the best check, as
-screen modes and speed differ from the emulator. Copy `app/` across on a USB
-stick, or mount a Mac or Windows file share on the Pi with LanMan98.
+- **`CavernDuel.zip`**: unpack it on RISC OS with SparkFS or InfoZip, then
+  copy `!CavenDuel` and `!CavernEd` to your hard disc. Unpacking it on another
+  computer first would lose the RISC OS file types.
+- **`CavernDuel.adf`**: an 800K floppy disc image with the same files, for
+  emulators such as RPCEmu and Arculator, or to write to a floppy disc.
+  `CavernDuel-adf.zip` is the same image zipped.
 
-## Porting notes
+Double-click `!CavenDuel`, then click its icon on the icon bar to play.
+`!Help` inside it has the full instructions.
 
-The code is 32-bit safe and has no ARM assembler, and the sound modules in
-`Sounds/` (Voice Generator 2.05) are flagged 32-bit compatible.
+## Compatibility
 
-- **Screen mode.** The game is drawn as MODE 12 (16 colours, 640×256), but
-  doesn't change to it. `Screen` draws it into a MODE 12 sprite and shows that
-  in the middle of the desktop's own mode, at the largest whole multiple of its
-  pixels that fits (RISC OS scales sprites by repeating pixels, so any other
-  size draws some pixels bigger than others; `CavernDuel$Screen` set to `Fill`
-  makes it as big as fits anyway), with the game's
-  palette in the colour table it is shown with; fades show it darker. The
-  game's sprites and coordinates are unchanged. Setting `CavernDuel$Screen`
-  to `MODE12` changes to MODE 12 instead, with screen banks (OS_Byte 112/113)
-  and the palette set there, as it always did; so does RISC OS before 3.5, or a
-  screen too slow to show the sprite in half a frame.
-- **Timing.** Frames start every 5 centiseconds by `TIME` (`Game` line 646),
-  so speed only varies on a machine too slow to draw a frame in that time.
-- **Dr Wimp.** Both apps use Dr Wimp 5.04, the latest release. The
-  launcher moved from 4.70 with one change; `!CavernEd`, which had its own
-  1995 desktop code, was rewritten onto Dr Wimp.
+Cavern Duel is written in BBC BASIC. It has been tested in RPCEmu on RISC OS
+3.71, 5.27 and 5.30, but not yet on real hardware. It is 32-bit safe, so it
+should run on a Raspberry Pi with RISC OS 5.
+
+## History
+
+Most of the game was written in 1994, with changes in 1997 and 1998 and minor
+ones in 2007 and 2011. In November 2026 it was brought up to date:
+
+- network play, on a home network or over the internet
+- any desktop screen mode, with sharp pixels
+- both apps moved to the latest Dr Wimp library, so the editor's windows no
+  longer open off the screen
+- a floppy disc image, and fixes for caves without a border
+
+The version history is in `!Help`, and each release's notes are on the
+[releases page](https://github.com/sassquad/cavern-duel/releases).
+
+### Ideas for the future
+
+- User-definable keys: WASD is now the standard
+- Better graphics
+- Players side by side rather than one above the other, with taller sprites
+
+## Credits
+
+By Graeme and Stephen Scott. The desktop front end uses
+[Dr Wimp](https://drwimp.archivemag.co.uk/) 5.04.
+
+The game is dedicated to Mary Scott (1944–2010), who always enjoyed playing
+JCB Digger, Spectapede, Strike Force Harrier and many other games. A wonderful
+mum, sadly missed.
+
+## Developing
+
+The source is BBC BASIC kept as plain text, built into the RISC OS apps with
+Python tools, and tested in RPCEmu.
+[docs/development.md](docs/development.md) explains the setup, the build and
+the code.
