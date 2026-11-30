@@ -33,7 +33,8 @@ needs their own machine and keyboard.
 
 The game starts on both machines with the host's settings and cave, and
 a message on each says which player it plays. Tab cancels while
-connecting, and ends the game on both machines.
+connecting. During a game, Tab asks first, and both machines pause
+while that player decides.
 
 If the game says the Internet module isn't loaded, turn on TCP/IP in
 Configure's Network settings and restart the machine. On a home network
