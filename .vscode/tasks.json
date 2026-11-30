@@ -29,8 +29,8 @@
       "problemMatcher": []
     },
     {
-      "label": "Make release zip",
-      "detail": "Build, then make dist/CavernDuel.zip to unpack on RISC OS",
+      "label": "Make release",
+      "detail": "Build, then make dist/CavernDuel.zip to unpack on RISC OS, and dist/CavernDuel.adf, a floppy disc image",
       "type": "shell",
       "command": "python3 tools/build.py release",
       "windows": { "command": "py -3 tools/build.py release" },
@@ -85,6 +85,14 @@
       "type": "shell",
       "command": "python3 tools/test_relay.py",
       "windows": { "command": "py -3 tools/test_relay.py" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Test disc image",
+      "detail": "Run the tests for the floppy disc image writer, tools/adfs.py",
+      "type": "shell",
+      "command": "python3 tools/test_adfs.py",
+      "windows": { "command": "py -3 tools/test_adfs.py" },
       "problemMatcher": []
     },
     {
