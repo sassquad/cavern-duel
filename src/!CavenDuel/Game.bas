@@ -1,10 +1,10 @@
 1 REM >!RunImage
 2 REM Cavern Duel
-3 REM Version 1.42 (17th November 2026)
+3 REM Version 1.43 (30th November 2026)
 4 REM Copyright held by authors. Distribute freely, but do not alter any internal files!
 5 REM Written by Graeme and Stephen Scott © 1994-2026
 6 REM See documentation for contact details
-7 version$="Version 1.42 (17th November 2026)":LIBRARY "<CavenDuel$Dir>.Screen":PROCscr_init
+7 version$="Version 1.43 (30th November 2026)":LIBRARY "<CavenDuel$Dir>.Screen":PROCscr_init
 8 ON ERROR ON ERROR OFF:PROCscr_error:SYS "Hourglass_Off":REPORT:PRINT" at line ";ERL:IF GET:PROCtidy:END
 9 LIBRARY "<CavenDuel$Dir>.Net":PROCnet_init:SYS "OS_Byte",229,1: REM Load network play, disable Escape
 10 PROCarrays
@@ -511,7 +511,7 @@
 583 gapfire=0:PROCseed(FNnet_seed):REM A network game seeds both machines with the same number
 584 REM Recall pre-positioned objects
 585 FOR obj=1 TO numofobjs
-586 screen$(obj_scx(obj),obj_scy(obj),obj_x(obj),obj_y(obj))=obj_remem$(obj)
+586 IF numofobjs>0 THEN screen$(obj_scx(obj),obj_scy(obj),obj_x(obj),obj_y(obj))=obj_remem$(obj):REM FOR runs once even when there are none, which would blank the cave's first square
 587 NEXT
 588 PROCdrawgraphics
 589 PROCplaceobjects
@@ -556,7 +556,7 @@
 628 IF ctl% AND 1 THEN REPEAT UNTIL INKEY-106
 629 IF ctl% AND 2:SYS "XOS_CLI","SPEAKER OFF"
 630 IF ctl% AND 4:SYS "XOS_CLI","SPEAKER ON"
-631 IF ctl% AND 8:end%=1:SYS "XOS_CLI","CHANNEL. 2 ARG":SOUND2,-15,&100,100
+631 IF ctl% AND 8:quitask%=TRUE:REM Asked once this frame is on the screen
 632 player%=1:PROCprint:PROCprintbuls1
 633 player%=2:PROCprint:PROCprintbuls1
 634 PROCprintother
@@ -573,6 +573,7 @@
 645 IF counttillend%=1:SOUND2,-15,&1000,100:PROCfindwinner
 646 frame%+=5:REPEAT UNTIL TIME-frame%>=0:IF TIME-frame%>20 THEN frame%=TIME:REM A frame starts every 5cs, however long this one took. After a short hold-up the game catches up; after a long one it carries on from now
 647 PROCscr_frame
+648 IF quitask% THEN quitask%=FALSE:IF FNsurequit THEN end%=1:SYS "XOS_CLI","CHANNEL. 2 ARG":SOUND2,-15,&100,100
 651 UNTIL end%=1 OR counttillend%>90
 652 TIME=0:creds=1:REM The menu's groans go by TIME
 653 :
@@ -641,7 +642,7 @@
 716 obj_x(numofobjs)=x:obj_y(numofobjs)=y
 717 ENDPROC
 718 :
-719 DEF PROCcheck :b=0:dontdraw=0
+719 DEF PROCcheck :b=0:dontdraw=0:offedge%=FNoffedge(player%):IF offedge% THEN ENDPROC
 720 IF YOUX(player%)<0 :screenx(player%)-=1:YOUX(player%)=15:b=0:PROCcheckarea2:IF dontdraw=0 :PROCscreen(screenx(player%),screeny(player%),player%)
 721 IF YOUX(player%)>15 :screenx(player%)+=1:YOUX(player%)=0:b=1:PROCcheckarea2:IF dontdraw=0 :PROCscreen(screenx(player%),screeny(player%),player%)
 722 IF YOUY(player%)>15 :screeny(player%)+=1:YOUY(player%)=0:b=2:PROCcheckarea2:IF dontdraw=0 :PROCscreen(screenx(player%),screeny(player%),player%)
@@ -666,7 +667,7 @@
 741 IF player%=2:IF screenx(1)=screenx(2) AND screeny(1)=screeny(2):SYS 46,256+34,area%,screen$(screenx(2),screeny(2),YOUX(2),YOUY(2)),YOUX(2)*64,512+(YOUY(2)*32),8
 742 ENDPROC
 743 :
-744 DEF PROCcheckarea
+744 DEF PROCcheckarea:IF offedge% THEN ENDPROC:REM Stopped at the cave's edge, so the player hasn't moved
 745 s$=screen$(screenx(player%),screeny(player%),YOUX(player%),YOUY(player%))
 746 IF move(player%)=0:PROCcheckforobjects:IF s$="1" OR s$="2" OR s$="3" OR s$="4" OR s$="19" THEN YOUX(player%)+=1:PROCcheck
 747 IF move(player%)=1:PROCcheckforobjects:IF s$="1" OR s$="2" OR s$="3" OR s$="4" OR s$="19" THEN YOUX(player%)-=1:PROCcheck
@@ -926,7 +927,7 @@
 1001 ENDPROC
 1002 :
 1003 DEF PROCcheckblock(scx,scy,z,x)
-1004 feedback$=screen$(scx,scy,z,x)
+1004 IF scx<0 OR scx>7 OR scy<0 OR scy>3 THEN feedback$="1" ELSE feedback$=screen$(scx,scy,z,x):REM Off the cave's edge, a shot stops as if it hit a wall
 1005 ENDPROC
 1006 :
 1007 DEF PROCprintbuls1
@@ -1221,7 +1222,7 @@
 1296 fire1range()=0:fire2range()=0:firefr1()=0:firefr2()=0
 1297 fire1=0:fire2=0:buld1=2:buld2=2
 1298 dire$()="d":player%=1:keycheckrate=0:no1%=0:no2%=0
-1299 checkdone%=0:noprint%=0:pause%=0:end%=0:counttillend%=0
+1299 checkdone%=0:noprint%=0:pause%=0:end%=0:counttillend%=0:quitask%=FALSE
 1300 playeronewin=FALSE:playertwowin=FALSE:playerdraw=FALSE
 1301 speed=60:c=-800
 1302 hit1=0:hit2=0
@@ -1281,7 +1282,7 @@
 1370 DEF PROCreadkeys:REM Pads: 1 left, 2 right, 4 up, 8 down, 16 fire. ctl%: 1 pause, 2 sound off, 4 sound on, 8 quit, 16 skip winner
 1371 pad%(1)=-(INKEY-98)-2*(INKEY-67)-4*(INKEY-68)-8*(INKEY-83)-16*(INKEY-84)
 1372 pad%(2)=-(INKEY-108 OR INKEY-101)-2*(INKEY-125 OR INKEY-86)-4*(INKEY-27 OR INKEY-71)-8*(INKEY-109 OR INKEY-102)-16*(INKEY-59 OR INKEY-87)
-1373 ctl%=-(INKEY-90)-2*(INKEY-17)-4*(INKEY-82)-8*(INKEY-97)-16*(INKEY-99)
+1373 ctl%=-(INKEY-90)-2*(INKEY-17)-4*(INKEY-82)-8*(INKEY-97)-16*(INKEY-99):quitby%=0:REM In a network game, the player who pressed Tab
 1374 IF FNnet_player THEN PROCnetkeys
 1375 ENDPROC
 1376 :
@@ -1290,8 +1291,8 @@
 1379 p%=FNnet_player
 1380 me%=pad%(1) OR pad%(2) OR (ctl% AND 24)<<2
 1381 PROCnet_swap(me%,FNstatecheck,them%)
-1382 pad%(p%)=me% AND 31:pad%(3-p%)=them% AND 31
-1383 ctl%=(ctl% AND 6) OR ((me% OR them%)>>2 AND 24):REM Sound stays on this machine; pause is off, as it would stop the other player too
+1382 pad%(p%)=me% AND 31:pad%(3-p%)=them% AND 31:IF p%=1 THEN quitby%=2+((me% AND 32)<>0) ELSE quitby%=2+((them% AND 32)<>0)
+1383 ctl%=(ctl% AND 6) OR ((me% OR them%)>>2 AND 24):REM Sound stays on this machine; Delete's pause is off, as it would stop the other player too (Tab's question pauses both machines, in step)
 1384 IF FNnet_lost THEN ctl%=ctl% OR 8
 1385 ENDPROC
 1386 :
@@ -1464,3 +1465,41 @@
 1553 :
 1554 DEF FNaddrchar(k%):REM Can k% be part of an address, a name or a room code?
 1555 =(k%>=48 AND k%<=58) OR k%=45 OR k%=46 OR (k%>=65 AND k%<=90) OR (k%>=97 AND k%<=122)
+1556 :
+1557 DEF FNoffedge(p%):REM Has player p% just stepped off the edge of the cave? A cave needn't have walls all round, so the edge stops them as a wall would
+1558 IF YOUX(p%)<0 AND screenx(p%)=0 THEN YOUX(p%)=0:=TRUE
+1559 IF YOUX(p%)>15 AND screenx(p%)=7 THEN YOUX(p%)=15:=TRUE
+1560 IF YOUY(p%)<0 AND screeny(p%)=0 THEN YOUY(p%)=0:=TRUE
+1561 IF YOUY(p%)>15 AND screeny(p%)=3 THEN YOUY(p%)=15:=TRUE
+1562 =FALSE
+1563 :
+1564 DEF FNsurequit:REM Tab during a game: ask before leaving it, as the game can't be gone back to. In a network game both machines pause, in step, while the player who pressed Tab decides
+1565 IF counttillend%>0 OR FNnet_lost THEN =TRUE
+1566 LOCAL k%,held%,mine%,ans%,p%
+1567 p%=FNnet_player
+1568 IF p%=0 OR p%=quitby% THEN PROCquitbox("Return to the menu?","Y - Yes      N - No") ELSE PROCquitbox("Game paused","Player "+STR$quitby%+" is deciding whether to leave")
+1569 PROCscr_frame
+1570 REPEAT
+1571 frame%+=5:REPEAT UNTIL TIME-frame%>=0:IF TIME-frame%>20 THEN frame%=TIME
+1572 k%=-(INKEY-69)-2*(INKEY-86):REM 1 while Y is down, 2 while N is
+1573 IF k% THEN held%=k% ELSE IF held% THEN mine%=held%:REM An answer counts once its key is let go, so N doesn't also move player 2
+1574 IF p%=0 THEN ans%=mine% ELSE PROCquitswap
+1575 PROCscr_tick
+1576 UNTIL ans%
+1577 SYS "OS_Byte",15,0
+1578 =ans%=1
+1579 :
+1580 DEF PROCquitswap:REM One frame of a network game's pause: the player who asked sends their answer, 128 for no or 129 for yes, and both machines act on it in the same frame
+1581 LOCAL m%,t%
+1582 IF p%=quitby% AND mine%<>0 THEN m%=128-(mine%=1)
+1583 PROCnet_swap(m%,FNstatecheck,t%)
+1584 IF FNnet_lost THEN ans%=1:ENDPROC
+1585 IF p%<>quitby% THEN m%=t%
+1586 IF m% AND 128 THEN ans%=2-(m% AND 1)
+1587 ENDPROC
+1588 :
+1589 DEF PROCquitbox(a$,b$):REM The question, or what the other player sees meanwhile, in the middle of the cave
+1590 GCOL7:RECTANGLE FILL 192,432,640,160:GCOL15:RECTANGLE 192,432,640,160
+1591 PROCsize(16,8):PROCshadow(a$,512-LEN(a$)*16,568,5,4)
+1592 PROCsize(8,8):PROCshadow(b$,512-LEN(b$)*8,496,0,4)
+1593 ENDPROC

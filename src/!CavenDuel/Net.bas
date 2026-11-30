@@ -4,14 +4,14 @@
 4 REM The host plays player 1 and picks the random seed; whoever joins plays player 2.
 5 REM The Host and Join buttons on the menu start a game. An address is a numeric IP address or a name, with :<port> on the end if it isn't 30123.
 6 REM If CavernDuel$Relay holds an address, Host connects out to a relay there (tools/netpeer.py) instead of waiting on port 30123. Over the internet, both connect to tools/relay.py, which pairs them by a room code.
-7 REM Each frame each side sends two bytes: its controls (1 left, 2 right, 4 up, 8 down, 16 fire, 32 quit, 64 skip winner)
+7 REM Each frame each side sends two bytes: its controls (1 left, 2 right, 4 up, 8 down, 16 fire, 32 quit, 64 skip winner; while the game is paused for Tab, 128 for no and 129 for yes from the player who pressed it)
 8 REM and a check of the game's state (0 for no check). Controls take effect net_delay% frames after they are sent (the host times the connection and picks this),
 9 REM on both machines at once, so a little network lag doesn't slow the game down.
 10 :
 11 DEF PROCnet_init
 12 DIM net_addr% 15,net_io% 63,net_ifs% 255,net_qin%(7),net_qck%(7)
 13 net_sock%=-1:net_listen%=-1:net_player%=0:net_seed%=0:net_frame%=0:net_why$="":net_room$=""
-14 net_port%=30123:net_delay%=2:net_version%=3:net_wait%=1000
+14 net_port%=30123:net_delay%=2:net_version%=4:net_wait%=1000
 15 ENDPROC
 16 :
 17 DEF FNnet_connect(role%,host$,room$,seed%):REM role% 0 for one machine, 1 to host, 2 to join; TRUE once ready. host$ is who to connect to, "" for a host to wait. room$ is for the internet relay: "+" opens a room, a code joins one
