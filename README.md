@@ -66,7 +66,7 @@ Each player can use their own machine, on the same home network or anywhere on
 the internet. One player clicks **Host**. They press H for a home network,
 and their machine's address appears, or I for the internet, and a four-letter
 room code appears. The other player clicks **Join** and types the address or
-code. Games over the internet go through a small relay at play.sassquad.net,
+code. Games over the internet go through a small relay at relay.sassquad.net,
 so there's nothing to set up on your router.
 
 Both machines need the same version of the game, and the Internet module
