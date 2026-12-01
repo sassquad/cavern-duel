@@ -42,6 +42,7 @@ teleports are scattered through the caves, for an easier or harder game.
 - A map showing roughly where your opponent is
 - Several caves to choose from, and an editor to make your own
 - Settings for an easier or harder game
+- Choose your own keys, kept for next time
 - Plays in your desktop's own screen mode, without changing to mode 12
 
 ### Controls
@@ -54,9 +55,15 @@ teleports are scattered through the caves, for an easier or harder game.
 | C | Down | M / Keypad 3 |
 | G | Fire | L / Keypad + |
 
-During a game, S and Q turn the sound on and off, Delete pauses and Copy
-carries on. Tab returns to the main menu. It asks first, because the game is
-lost when you leave it.
+These are the standard keys. To choose your own, click **Keys** on the main
+menu, then **Change keys**: each player presses their five keys in turn, and
+they're kept for next time. **Standard keys** puts these back.
+
+![The Keys screen, with each player's keys and the Change keys, Standard keys and Back to menu buttons](docs/images/keys.png)
+
+During a game, Q switches the sound off and on again (Quiet), Delete pauses
+and Copy carries on. Tab returns to the main menu. It asks first, because the
+game is lost when you leave it.
 
 ![The question Tab asks: Return to the menu? Y - Yes, N - No](docs/images/tab-question.png)
 

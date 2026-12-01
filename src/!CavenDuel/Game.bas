@@ -1,14 +1,15 @@
 1 REM >!RunImage
 2 REM Cavern Duel
-3 REM Version 1.43 (30th November 2026)
+3 REM Version 1.44 (1st December 2026)
 4 REM Copyright held by authors. Distribute freely, but do not alter any internal files!
 5 REM Written by Graeme and Stephen Scott © 1994-2026
 6 REM See documentation for contact details
-7 version$="Version 1.43 (30th November 2026)":LIBRARY "<CavenDuel$Dir>.Screen":PROCscr_init
+7 version$="Version 1.44 (1st December 2026)":LIBRARY "<CavenDuel$Dir>.Screen":PROCscr_init
 8 ON ERROR ON ERROR OFF:PROCscr_error:SYS "Hourglass_Off":REPORT:PRINT" at line ";ERL:IF GET:PROCtidy:END
-9 LIBRARY "<CavenDuel$Dir>.Net":PROCnet_init:SYS "OS_Byte",229,1: REM Load network play, disable Escape
+9 quiet%=FALSE:LIBRARY "<CavenDuel$Dir>.Net":PROCnet_init:SYS "OS_Byte",229,1: REM Load network play, disable Escape
 10 PROCarrays
 11 PROCinitgrab
+12 PROCkeysinit:REM The players' keys, as saved last time
 13 :
 14 PROCscr_open
 16 OFF
@@ -266,25 +267,16 @@
 329 ENDPROC
 330 :
 331 DEF PROCdrawkeys
-332 VDU5:PROCsize(16,8)
-333 PROCshadow("KEYS",18*32,430,1,8)
-334 PROCshadow("Player 1",100,420,1,8)
-335 PROCshadow("Player 2",900,420,1,8):PROCsize(8,8)
-336 PROCshadow("Z - Left",164,380,10,4)
-337 PROCshadow("X - Right",164,348,10,4)
-338 PROCshadow("F - Up",164,316,10,4)
-339 PROCshadow("C - Down",164,284,10,4)
-340 PROCshadow("G - Fire",164,252,10,4)
-341 PROCshadow("B/Keypad 1 - Left",900,380,11,4)
-342 PROCshadow("N/Keypad 2 - Right",900,348,11,4)
-343 PROCshadow("K/Keypad 6 - Up",900,316,11,4)
-344 PROCshadow("M/Keypad 3 - Down",900,284,11,4)
-345 PROCshadow("L/Keypad + - Fire",900,252,11,4)
-346 PROCshadow("Delete - Pause",400,380,0,4)
-347 PROCshadow("  Copy - Unpause",400,348,0,4)
-348 PROCshadow("     S - Sound on",400,316,0,4)
-349 PROCshadow("     Q - Sound off",400,284,0,4)
-350 PROCshadow("     Tab - Return to main menu",400-32,252,0,4)
+332 LOCAL c%,a$,x%:VDU5:PROCsize(16,8)
+333 PROCshadow("Player 1",100,420,1,8)
+334 PROCshadow("Player 2",900,420,1,8):PROCsize(8,8)
+335 FOR c%=0 TO 4:a$=FNkeyname(1,c%)+" - "+act$(c%):x%=392-LEN(a$)*16:IF x%>164 THEN x%=164
+336 PROCshadow(a$,x%,380-c%*32,10,4):PROCshadow(FNkeyname(2,c%)+" - "+act$(c%),900,380-c%*32,11,4):NEXT
+337 PROCshadow("Delete - Pause",400,380,0,4)
+338 PROCshadow("  Copy - Unpause",400,348,0,4)
+339 PROCshadow("     Q - Quiet on/off",400,316,0,4)
+340 PROCshadow("     Tab - Return to main menu",400-32,284,0,4)
+341 GCOL12:RECTANGLE 540,392,200,56:PROCshadow("Keys",608,436,14,4):REM Opens the Keys screen, in place of the old KEYS heading
 351 REM
 352 PROCdrawcredits
 354 VDU4
@@ -323,7 +315,7 @@
 388 tran=FNrange(656,712,200,48):shld=FNrange(656,512,200,48)
 389 play=FNrange(216,120,200,64)
 390 help=FNrange(0,120,200,64):host=FNrange(432,120,200,64):join=FNrange(648,120,200,64)
-391 quit=FNrange(864,120,200,64)
+391 quit=FNrange(864,120,200,64):keys=FNrange(540,392,200,56):IF keys THEN PROCscr_fade:PROCkeys:ENDPROC
 392 new=FNrange(1080,120,200,64)
 393 IF food GCOL15:RECTANGLE FILL424,712,200,48:foodval+=step:PROCcheckvals:PROCshadow(STR$(foodval),424,752,12,8)
 394 IF weap GCOL15:RECTANGLE FILL424,512,200,48:weapval+=step:PROCcheckvals:PROCshadow(STR$(weapval),424,552,12,8)
@@ -338,8 +330,8 @@
 403 no=FNrange(930,250,160,64)
 404 IF yes THEN end=TRUE
 405 IF no THEN PROCscr_fade:PROCclearbanks:PROCmenu:ENDPROC
-406 ENDCASE
-407 ENDPROC
+406 WHEN 3:PROCkeysmouse
+407 ENDCASE:ENDPROC
 408 :
 409 DEF PROCinstruct
 410 LOCAL mx%,my%,mb%:VDU5,24,0;0;1279;940;:GCOL 135:CLG:VDU26:PROCsize(16,8)
@@ -499,7 +491,7 @@
 571 :
 572 DEF PROCtidy
 573 PROCscr_fade
-574 SYS "Hourglass_Off":PROCnet_close
+574 SYS "Hourglass_Off":PROCnet_close:IF quiet% THEN quiet%=FALSE:PROCquiet:REM Q's Quiet ends with the game
 575 MOUSE OFF:VDU26:COLOUR128:CLS
 576 SYS "OS_Byte",15,0
 577 PROCscr_end
@@ -554,8 +546,7 @@
 626 IF pad%(2) AND 16:IF energy(2)>0:IF keycheckrate=1:PROCfire2
 627 PROCcheckweps2
 628 IF ctl% AND 1 THEN REPEAT UNTIL INKEY-106
-629 IF ctl% AND 2:SYS "XOS_CLI","SPEAKER OFF"
-630 IF ctl% AND 4:SYS "XOS_CLI","SPEAKER ON"
+629 IF ctl% AND 2 THEN quiet%=NOT quiet%:PROCquiet:REM Q switches Quiet on and off
 631 IF ctl% AND 8:quitask%=TRUE:REM Asked once this frame is on the screen
 632 player%=1:PROCprint:PROCprintbuls1
 633 player%=2:PROCprint:PROCprintbuls1
@@ -1279,10 +1270,10 @@
 1360 PROCscr_clear(128)
 1368 ENDPROC
 1369 :
-1370 DEF PROCreadkeys:REM Pads: 1 left, 2 right, 4 up, 8 down, 16 fire. ctl%: 1 pause, 2 sound off, 4 sound on, 8 quit, 16 skip winner
-1371 pad%(1)=-(INKEY-98)-2*(INKEY-67)-4*(INKEY-68)-8*(INKEY-83)-16*(INKEY-84)
-1372 pad%(2)=-(INKEY-108 OR INKEY-101)-2*(INKEY-125 OR INKEY-86)-4*(INKEY-27 OR INKEY-71)-8*(INKEY-109 OR INKEY-102)-16*(INKEY-59 OR INKEY-87)
-1373 ctl%=-(INKEY-90)-2*(INKEY-17)-4*(INKEY-82)-8*(INKEY-97)-16*(INKEY-99):quitby%=0:REM In a network game, the player who pressed Tab
+1370 DEF PROCreadkeys:REM Pads: 1 left, 2 right, 4 up, 8 down, 16 fire, from each player's keys in kin%() and kin2%(). ctl%: 1 pause, 2 Quiet (as Q goes down), 8 quit, 16 skip winner
+1371 LOCAL p%,c%,b%,k%:FOR p%=1 TO 2:b%=0:FOR c%=0 TO 4:k%=kin%(p%,c%):IF INKEY(k%) THEN b%+=1<<c% ELSE k%=kin2%(p%,c%):IF k% THEN IF INKEY(k%) THEN b%+=1<<c%
+1372 NEXT:pad%(p%)=b%:NEXT:k%=INKEY-17:qdown%=k% AND NOT qheld%:qheld%=k%:REM A second key of 0 means none: INKEY(0) would take a key from the buffer
+1373 ctl%=-(INKEY-90)-2*qdown%-8*(INKEY-97)-16*(INKEY-99):quitby%=0:REM In a network game, the player who pressed Tab
 1374 IF FNnet_player THEN PROCnetkeys
 1375 ENDPROC
 1376 :
@@ -1503,3 +1494,123 @@
 1591 PROCsize(16,8):PROCshadow(a$,512-LEN(a$)*16,568,5,4)
 1592 PROCsize(8,8):PROCshadow(b$,512-LEN(b$)*8,496,0,4)
 1593 ENDPROC
+1594 :
+1595 DEF PROCkeysinit:REM Each player's five keys, as INKEY's negative numbers: kin%(player,control), and kin2%() a second key or 0
+1596 LOCAL k%,n$:DIM kin%(2,4),kin2%(2,4),okin%(2,4),okin2%(2,4),act$(4),kname$(127):act$()="Left","Right","Up","Down","Fire"
+1597 qheld%=FALSE:qdown%=FALSE:keysaved%=FALSE
+1598 RESTORE +2:REPEAT:READ k%,n$:IF k%>=0 THEN kname$(k%)=n$
+1599 UNTIL k%<0:PROCstandardkeys:PROCloadkeys:ENDPROC
+1600 DATA 3,L Shift,4,L Ctrl,5,L Alt,6,R Shift,7,R Ctrl,8,R Alt,16,Q,17,3,18,4,19,5,20,F4,21,8,22,F7,23,-,24,6,25,Left arrow,26,Keypad 6,27,Keypad 7,28,F11,29,F12,30,F10,31,Scroll Lk
+1601 DATA 33,W,34,E,35,T,36,7,37,I,38,9,39,0,41,Down arrow,42,Keypad 8,43,Keypad 9,45,`,47,Backspace,48,1,49,2,50,D,51,R,53,U,54,O,55,P,56,[,57,Up arrow,58,Keypad +,59,Keypad -,60,Kp Enter
+1602 DATA 61,Insert,62,Home,63,Page Up,64,Caps Lock,65,A,66,X,67,F,68,Y,69,J,70,K,72,;,73,Return,74,Keypad /,76,Keypad .,77,Num Lock,78,Page Down,79,'
+1603 DATA 81,S,82,C,83,G,84,H,85,N,86,L,88,],89,Delete,91,Keypad *,93,=,94,\,96,Tab,97,Z,98,Space,99,V,100,B,101,M,102,",",103,.,104,/,105,Copy
+1604 DATA 106,Keypad 0,107,Keypad 1,108,Keypad 3,112,Escape,113,F1,114,F2,115,F3,116,F5,117,F6,118,F8,119,F9,121,Right arrow,122,Keypad 4,123,Keypad 5,124,Keypad 2,-1,end
+1605 REM Internal key numbers, as OS_Byte 121 gives them, checked by pressing each key in RPCEmu
+1606 :
+1607 DEF PROCstandardkeys:REM Z X F C G, and B N K M L with the keypad's 1 2 6 3 +
+1608 kin%()=0,0,0,0,0,-98,-67,-68,-83,-84,-101,-86,-71,-102,-87
+1609 kin2%()=0,0,0,0,0,0,0,0,0,0,-108,-125,-27,-109,-59
+1610 ENDPROC
+1611 :
+1612 DEF FNkeysfile:REM In Choices where there is one, otherwise in the game's own folder
+1613 IF FNnet_var("Choices$Write")="" THEN ="<CavenDuel$Dir>.Keys" ELSE ="<Choices$Write>.CavernDuel.Keys"
+1614 :
+1615 DEF PROCloadkeys:REM A line saying what the file is, then each control's key and second key (-1 for none), as internal key numbers
+1616 LOCAL f%,l$,p%,c%,a%,b%,ok%:LOCAL ERROR:REM LOCAL ERROR goes after the other LOCALs
+1617 ON ERROR LOCAL PROCkeysclose(f%):PROCstandardkeys:ENDPROC
+1618 f%=OPENIN(FNkeysfile):IF f%=0 THEN ENDPROC
+1619 ok%=GET$#f%="Cavern Duel keys 1"
+1620 FOR p%=1 TO 2:FOR c%=0 TO 4:l$=GET$#f%:a%=VAL(l$):b%=VAL(MID$(l$,INSTR(l$,",")+1))
+1621 IF NOT FNkeyok(a%) OR (b%<>-1 AND NOT FNkeyok(b%)) THEN ok%=FALSE
+1622 kin%(p%,c%)=-a%-1:kin2%(p%,c%)=(-b%-1) AND (b%<>-1):NEXT:NEXT
+1623 CLOSE#f%:IF NOT ok% THEN PROCstandardkeys
+1624 ENDPROC
+1625 :
+1626 DEF PROCsavekeys:REM keysaved% says whether it worked: the disc may be full or read-only
+1627 LOCAL f%,p%,c%:LOCAL ERROR
+1628 keysaved%=FALSE:ON ERROR LOCAL PROCkeysclose(f%):ENDPROC
+1629 IF FNnet_var("Choices$Write")<>"" THEN SYS "XOS_CLI","CDir <Choices$Write>.CavernDuel"
+1630 f%=OPENOUT(FNkeysfile):BPUT#f%,"Cavern Duel keys 1"
+1631 FOR p%=1 TO 2:FOR c%=0 TO 4:BPUT#f%,STR$(-kin%(p%,c%)-1)+","+STR$(-kin2%(p%,c%)-1):NEXT:NEXT
+1632 CLOSE#f%:f%=0:SYS "XOS_File",18,FNkeysfile,&FFF:keysaved%=TRUE
+1633 ENDPROC
+1634 :
+1635 DEF PROCkeysclose(f%):IF f% THEN CLOSE#f%
+1636 ENDPROC
+1637 :
+1638 DEF FNkeyok(k%)=k%>=3 AND k%<=127 AND (k%<9 OR k%>11) AND NOT FNreserved(k%)
+1639 :
+1640 DEF FNreserved(k%)=k%=16 OR k%=29 OR k%=89 OR k%=96 OR k%=105 OR k%=112:REM Q, F12, Delete, Tab, Copy and Escape do other jobs
+1641 :
+1642 DEF FNkeyname(p%,c%):LOCAL n$:n$=FNkname(-kin%(p%,c%)-1):IF kin2%(p%,c%) THEN n$+="/"+FNkname(-kin2%(p%,c%)-1)
+1643 =n$
+1644 :
+1645 DEF FNkname(k%):IF k%<0 THEN ="?"
+1646 IF kname$(k%)="" THEN ="Key "+STR$k%
+1647 =kname$(k%)
+1648 :
+1649 DEF FNscankey:REM The lowest-numbered key held down, or 255 for none. Shift, Ctrl and Alt count as left or right; the mouse buttons (9 to 11) don't count
+1650 LOCAL k%:SYS "OS_Byte",121,3 TO ,k%:IF k%>=9 AND k%<=11 THEN SYS "OS_Byte",121,12 TO ,k%
+1651 =k%
+1652 :
+1653 DEF PROCkeys:REM The Keys screen: both players' keys, with buttons to change them
+1654 screen=3:VDU 5,24,0;0;1279;940;:GCOL135:CLG:VDU26
+1655 PROCdrawknights:PROCsize(16,8):PROCshadow("Choose your keys",384,900,14,8):PROCsize(8,8)
+1656 PROCkeytable(0,0):PROCkeybutton(160,"Change keys"):PROCkeybutton(520,"Standard keys"):PROCkeybutton(880,"Back to menu")
+1657 PROCkeymessage("Change keys asks each player to press their five keys in turn",0)
+1658 PROCcolours(3)
+1659 ENDPROC
+1660 :
+1661 DEF PROCkeybutton(x%,t$):GCOL12:RECTANGLE x%,200,240,64:PROCshadow(t$,x%+120-LEN(t$)*8,248,14,4)
+1662 ENDPROC
+1663 :
+1664 DEF PROCkeytable(p%,c%):REM Both players' keys, with a box round player p%'s key for control c% if p% isn't 0
+1665 LOCAL i%,y%,a$:GCOL7:RECTANGLE FILL 312,440,584,400:REM Between the knights, below the title
+1666 PROCshadow("Player 1",392,820,10,4):PROCshadow("Player 2",680,820,11,4)
+1667 FOR i%=0 TO 4:y%=760-i%*56:a$=FNkeyname(1,i%):PROCshadow(a$,520-LEN(a$)*16,y%,10,4)
+1668 PROCshadow(act$(i%),600-LEN(act$(i%))*8,y%,0,4):PROCshadow(FNkeyname(2,i%),680,y%,11,4):NEXT
+1669 IF p% THEN y%=760-c%*56:GCOL14:RECTANGLE 328-(p%=2)*344,y%-40,200,48:REM Player 1's names end at 520, player 2's start at 680
+1670 PROCscr_show
+1671 ENDPROC
+1672 :
+1673 DEF PROCkeymessage(t$,col%):GCOL7:RECTANGLE FILL 0,300,1280,80:PROCshadow(t$,640-LEN(t$)*8,360,col%,4):PROCscr_show
+1674 ENDPROC
+1675 :
+1676 DEF PROCkeysmouse:REM A click on the Keys screen
+1677 LOCAL ch%,st%,bk%:ch%=FNrange(160,200,240,64):st%=FNrange(520,200,240,64):bk%=FNrange(880,200,240,64)
+1678 IF ch% THEN PROCchangekeys
+1679 IF st% THEN PROCstandardkeys:PROCsavekeys:PROCkeytable(0,0):PROCkeymessage("Back to the standard keys"+FNsavednote,0)
+1680 IF bk% THEN PROCscr_fade:PROCclearbanks:PROCmenu
+1681 ENDPROC
+1682 :
+1683 DEF FNsavednote:IF keysaved% THEN =""
+1684 =". They couldn't be saved, so they last until you leave"
+1685 :
+1686 DEF PROCchangekeys:REM Each player presses their five keys in turn. Tab puts them back as they were
+1687 LOCAL p%,c%,k%,m$,ok%:okin%()=kin%():okin2%()=kin2%():kin%()=0:kin2%()=0
+1688 FOR p%=1 TO 2:FOR c%=0 TO 4:PROCkeytable(p%,c%):PROCkeymessage("Player "+STR$p%+", press your key for "+act$(c%)+" (Tab cancels)",9+p%)
+1689 PROCkeysreleased:ok%=FALSE
+1690 REPEAT:PROCdronening:k%=FNscankey:m$="":IF k%<>255 AND k%<>96 THEN m$=FNkeyproblem(k%):ok%=(m$="")
+1691 IF k%=96 THEN kin%()=okin%():kin2%()=okin2%():PROCkeytable(0,0):PROCkeymessage("Cancelled, so the keys are as they were",0):PROCkeysreleased:ENDPROC
+1692 IF m$<>"" THEN PROCkeymessage(m$,11):PROCkeysreleased
+1693 UNTIL ok%:kin%(p%,c%)=-k%-1:NEXT:NEXT
+1694 PROCkeysreleased:PROCsavekeys:PROCkeytable(0,0):PROCkeymessage("Keys chosen"+FNsavednote,0)
+1695 ENDPROC
+1696 :
+1697 DEF FNkeyproblem(k%):REM Why a key can't be used, or "" if it can
+1698 IF FNreserved(k%) THEN ="Tab, Delete, Copy, Q, Escape and F12 are kept for the game"
+1699 IF FNkeyused(k%) THEN ="That key is already used"
+1700 =""
+1701 :
+1702 DEF FNkeyused(k%):LOCAL p%,c%,u%:FOR p%=1 TO 2:FOR c%=0 TO 4:IF kin%(p%,c%)=-k%-1 OR kin2%(p%,c%)=-k%-1 THEN u%=TRUE
+1703 NEXT:NEXT:=u%
+1704 :
+1705 DEF PROCkeysreleased:REM Waits for every key to be let go, so one press isn't taken twice
+1706 REPEAT:PROCdronening:UNTIL FNscankey=255
+1707 ENDPROC
+1708 :
+1709 DEF PROCquiet:REM Turns the sound system off (Sound_Enable 1) or on (2). *Speaker Off left RISC OS 5 playing
+1710 LOCAL c%:IF quiet% THEN SYS "XSound_Enable",1:ENDPROC
+1711 FOR c%=1 TO 8:SOUND &10+c%,0,0,1:NEXT:REM Each channel is still holding the sound it had when Quiet began, which would play now: flush it with a silent note first
+1712 SYS "XSound_Enable",2
+1713 ENDPROC

@@ -5,7 +5,7 @@
 </head>
 <body>
     <h2>Cavern Duel</h2>
-    <p>Version 1.43 (30th November, 2026) </p>
+    <p>Version 1.44 (1st December, 2026) </p>
     <p>By Graeme and Stephen Scott &copy; 1994-2026. <br />
         WIMP front end by <a href="https://drwimp.archivemag.co.uk/" target="_blank">Dr Wimp 5.04</a>.</p>
     <p>This game is dedicated to Mary Scott (1944 - 2010), who always enjoyed playing JCB Digger, Spectapede, Strike
@@ -124,7 +124,7 @@
         which contains a list of all the objects found in the game,
         and what they look like. <a href="#toc"><em>Back to top</em></a></p>
     <h3><a name="game_controls" id="game_controls"></a>Game controls </h3>
-    <p>Use the following keys to move your player around: </p>
+    <p>To start with, these keys move your player around: </p>
     <table width="400" border="0" cellspacing="0" cellpadding="0">
         <tr>
             <th scope="col">Player 1 (top) </th>
@@ -159,13 +159,19 @@
     </table>
     <p>The following keys are also available during play: </p>
     <ul>
-        <li>S/Q - Sound on/off</li>
+        <li>Q - Quiet: switches the sound off, and on again</li>
         <li>Delete - Pause </li>
         <li>Copy - Unpause </li>
         <li>Tab - Return to main menu (asks first, as the game can't be gone back to) </li>
     </ul>
     <p>Note that the current game is reset when you return to the
-        main menu, so don't use it unless you <strong>have</strong> to! <a href="#toc"><em>Back to top</em></a></p>
+        main menu, so don't use it unless you <strong>have</strong> to!</p>
+    <p><strong>Choosing your own keys.</strong> Click <strong>Keys</strong> on the main menu, then
+        <strong>Change keys</strong>. Player 1, then player 2, presses a key for each of left, right, up, down and
+        fire, in turn. Tab cancels and leaves the keys as they were. Q, Tab, Delete, Copy, Escape and F12 do other
+        jobs, so they can't be chosen, and no key can be chosen twice. <strong>Standard keys</strong> puts back
+        the keys above. The keys are kept for next time, in your Choices (or in !CavenDuel, if RISC OS has no
+        Choices). <a href="#toc"><em>Back to top</em></a></p>
     <h3><a name="network_play" id="network_play"></a>Playing over a network </h3>
     <p>Two players can each play on their own machine, on a home network or over the internet. The game needs the
         Internet module to be running on both machines.</p>
@@ -469,6 +475,16 @@
                 <li>Version 1.42 can play network games with versions 1.40 and 1.41.</li>
             </ul>
         </li>
+        <li><em>V1.44 (1st December, 2026)</em>
+            <ul>
+                <li>Choose your own keys: click Keys on the main menu, then Change keys, and each player presses
+                    their five keys in turn. They are kept for next time. See <a href="#game_controls">Game controls</a>.</li>
+                <li>Q now switches the sound off and on again (Quiet). S no longer does anything, so it can be
+                    chosen as a key, for WASD.</li>
+                <li>The sound comes back on when you leave the game, if Quiet was on.</li>
+                <li>Version 1.44 can play network games with version 1.43.</li>
+            </ul>
+        </li>
         <li><em>V1.43 (30th November, 2026)</em>
             <ul>
                 <li>Caves without walls all round their edge can be played: the edge of the cave stops players
@@ -484,6 +500,6 @@
     <h3><a name="contacting_us" id="contacting_us"></a>Contacting us </h3>
     <p>Visit the dedicated Cavern Duel page at <a href="https://www.sassquad.net/cavernduel">www.sassquad.net/cavernduel</a> for the latest news on the
         game. <a href="#toc"><em>Back to top</em></a></p>
-    <p><em>&copy; Stephen Scott 2007,2026. Document last updated 30th November, 2026.</em></p>
+    <p><em>&copy; Stephen Scott 2007,2026. Document last updated 1st December, 2026.</em></p>
 </body>
 </html>
