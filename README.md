@@ -97,7 +97,7 @@ included caves are a good place to start. Load your cave into the game with
 Download from the [latest release](https://github.com/sassquad/cavern-duel/releases/latest):
 
 - **`CavernDuel.zip`**: unpack it on RISC OS with SparkFS or InfoZip, then
-  copy `!CavenDuel` and `!CavernEd` to your hard disc. Unpacking it on another
+  copy `!CavenDuel`, `!CavernEd` and the `Icons` Draw file to your hard disc. Unpacking it on another
   computer first would lose the RISC OS file types.
 - **`CavernDuel.adf`**: an 800K floppy disc image with the same files, for
   emulators such as RPCEmu and Arculator, or to write to a floppy disc.

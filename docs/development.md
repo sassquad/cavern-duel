@@ -18,6 +18,8 @@ src/                    BBC BASIC as plain text – edit these
 app/                    the RISC OS applications, in HostFS format
   !CavenDuel/           the game
   !CavernEd/            the cave editor
+  Icons,aff             Draw file of the game's items, weapons and squares,
+                        in the release beside the two apps
 tools/
   bbcbasic.py           tokeniser / detokeniser for BBC BASIC V
   build.py              build, pull, check, deploy, release
