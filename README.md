@@ -128,7 +128,6 @@ The version history is in `!Help`, and each release's notes are on the
 
 ### Ideas for the future
 
-- User-definable keys: WASD is now the standard
 - Better graphics
 - Players side by side rather than one above the other, with taller sprites
 
