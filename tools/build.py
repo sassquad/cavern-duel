@@ -44,8 +44,8 @@ PROGRAMS = {
     "!CavernEd/!RunImage": ["shared/DrWimp"],
 }
 
-# What goes in the release zip
-RELEASE = ["!CavenDuel", "!CavernEd"]
+# What goes in the release zip and disc image: folders and files in app/
+RELEASE = ["!CavenDuel", "!CavernEd", "Icons,aff"]
 README = os.path.join(ROOT, "docs", "release-readme.txt")
 
 
@@ -235,22 +235,24 @@ def release():
     with zipfile.ZipFile(out, "w") as archive:
         add_to_zip(archive, README, "ReadMe", 0xFFF)
         for app in RELEASE:
-            for dirpath, dirs, files in os.walk(os.path.join(APP, app)):
+            top = os.path.join(APP, app)
+            paths = [top] if os.path.isfile(top) else []
+            for dirpath, dirs, files in os.walk(top):
                 dirs.sort()
-                for filename in sorted(files):
-                    if filename.startswith("."):
-                        continue
-                    path = os.path.join(dirpath, filename)
-                    name, _, filetype = os.path.relpath(path, APP).rpartition(",")
-                    if not name:
-                        print(f"{os.path.relpath(path, ROOT)}: error: no ,xxx file type")
-                        return 1
-                    add_to_zip(archive, path, name, int(filetype, 16))
+                paths += [os.path.join(dirpath, f) for f in sorted(files)
+                          if not f.startswith(".")]
+            for path in paths:
+                name, _, filetype = os.path.relpath(path, APP).rpartition(",")
+                if not name:
+                    print(f"{os.path.relpath(path, ROOT)}: error: no ,xxx file type")
+                    return 1
+                add_to_zip(archive, path, name, int(filetype, 16))
     print(f"made {os.path.relpath(out, ROOT)}")
     image = os.path.join(ROOT, "dist", "CavernDuel.adf")
     try:
         data = adfs.make("CavernDuel", [("ReadMe", README)] +
-                         [(app, os.path.join(APP, app)) for app in RELEASE])
+                         [(app.rpartition(",")[0] or app, os.path.join(APP, app))
+                          for app in RELEASE])
     except (adfs.DiscFull, ValueError) as e:
         print(f"{os.path.relpath(image, ROOT)}: error: {e}")
         return 1

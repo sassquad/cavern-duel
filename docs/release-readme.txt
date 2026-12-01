@@ -4,7 +4,8 @@ Cavern Duel
 A two-player maze game for RISC OS, by Graeme and Stephen Scott.
 Website: https://www.sassquad.net/cavernduel
 
-!CavenDuel is the game and !CavernEd is its cave editor. Double-click
+!CavenDuel is the game and !CavernEd is its cave editor. Icons is a
+Draw file showing every item, weapon and square in the game. Double-click
 !CavenDuel, then click its icon on the icon bar. Click !Help for the
 full instructions.
 
@@ -13,7 +14,7 @@ Installing
 ----------
 
 Unpack this zip file on RISC OS, using !SparkFS or !Infozip, and copy
-!CavenDuel and !CavernEd to your hard disc. Unpacking it on another
+!CavenDuel, !CavernEd and Icons to your hard disc. Unpacking it on another
 computer first would lose the RISC OS file types.
 
 
