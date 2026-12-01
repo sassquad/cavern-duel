@@ -4,3 +4,5 @@ deploy.local.json
 dist/
 __pycache__/
 .DS_Store
+# Keys chosen in the game, saved here where RISC OS has no Choices
+app/!CavenDuel/Keys*
